@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Gallery</title>
+  <style>
+    :root {
+      --header-bg: #132613;
+      --header-surface: #1b341b;
+      --header-border: #2c4c2c;
+      --text-light: #f3efe6;
+      --text-light-muted: #b5c7b5;
+      --accent-ochre: #c6a664;
+
+      --body-bg: #ffffff;
+      --card-bg: #ffffff;
+      --mat-bg: #f6f5f0;
+      --text-dark: #162b1c;
+      --text-muted: #55695a;
+      --border-light: #dfe5df;
+      --border-hover: #3d6647;
+      --shadow-card: 0 4px 14px rgba(19, 38, 19, 0.06);
+      --shadow-card-hover: 0 10px 24px rgba(19, 38, 19, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--body-bg);
+      color: var(--text-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Section: Dark Botanical Header + Blended Logo + Menu */
+    .top-banner {
+      background-color: var(--header-bg);
+      color: var(--text-light);
+      padding: 1.5rem 1.25rem 1.85rem;
+      border-bottom: 3px solid var(--accent-ochre);
+      position: relative;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .logo-wrapper {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto 0.65rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: transparent;
+    }
+
+    /* Feather all 4 edges so Logo.png blends seamlessly with #132613 */
+    .logo-title {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      -webkit-mask-image:
+        linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    /* Top Navigation Menu below Title */
+    .top-nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.25rem;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.93rem;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+      text-decoration: none;
+      padding: 0.5rem 1.15rem;
+      border: 1px solid var(--header-border);
+      background-color: var(--header-surface);
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-btn:hover,
+    .donate-dropdown.open .nav-btn {
+      background-color: var(--accent-ochre);
+      border-color: var(--accent-ochre);
+      color: #132613;
+    }
+
+    .donate-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .caret {
+      font-size: 0.7rem;
+      transition: transform 0.2s ease;
+    }
+
+    .donate-dropdown.open .caret {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      min-width: 190px;
+      background-color: var(--header-surface);
+      border: 1px solid var(--header-border);
+      border-radius: 4px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      padding: 0.35rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 100;
+    }
+
+    .donate-dropdown.open .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.52rem 0.85rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.9rem;
+      color: var(--text-light);
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .dropdown-item:hover {
+      background-color: rgba(198, 166, 100, 0.16);
+      color: var(--accent-ochre);
+    }
+
+    .dropdown-item span {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.75rem;
+      color: var(--text-light-muted);
+    }
+
+    /* Lower Section: Contrasting Clean White Gallery */
+    .gallery-section {
+      flex: 1;
+      background-color: var(--body-bg);
+      padding: 2.5rem 1.25rem 3.5rem;
+    }
+
+    .gallery-container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 1.65rem;
+    }
+
+    .artwork-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      padding: 0.9rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      animation: fadeIn 0.35s ease forwards;
+    }
+
+    .artwork-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card-hover);
+      border-color: var(--border-hover);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .artwork-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: var(--mat-bg);
+      border: 1px solid #e7e6df;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0.5rem;
+    }
+
+    .artwork-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .artwork-card:hover .artwork-frame img {
+      transform: scale(1.03);
+    }
+
+    .artwork-caption {
+      margin-top: 0.85rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid #edf0ed;
+      text-align: center;
+    }
+
+    .artwork-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.98rem;
+      font-weight: 400;
+      color: var(--text-dark);
+      word-break: break-word;
+    }
+
+    .artwork-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+      line-height: 1.4;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 28, 18, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 1000;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-panel {
+      background-color: #ffffff;
+      border: 1px solid var(--border-light);
+      max-width: 700px;
+      width: 100%;
+      padding: 1.25rem;
+      border-radius: 4px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.9rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      line-height: 1;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover {
+      color: var(--text-dark);
+    }
+
+    .lightbox-img-wrap {
+      background-color: var(--mat-bg);
+      border: 1px solid #e7e6df;
+      border-radius: 2px;
+      padding: 0.75rem;
+      margin-top: 1.15rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 66vh;
+      object-fit: contain;
+    }
+
+    .lightbox-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.2rem;
+      color: var(--text-dark);
+      margin-top: 1rem;
+    }
+
+    .lightbox-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      max-width: 540px;
+      margin-inline: auto;
+    }
+
+    @media (max-width: 600px) {
+      .top-banner {
+        padding: 1.15rem 0.9rem 1.4rem;
+      }
+
+      .logo-wrapper {
+        max-width: 92%;
+      }
+
+      .nav-btn {
+        font-size: 0.85rem;
+        padding: 0.45rem 0.95rem;
+      }
+
+      .gallery-section {
+        padding: 1.65rem 0.9rem 2.5rem;
+      }
+
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.9rem;
+      }
+
+      .artwork-card {
+        padding: 0.65rem;
+      }
+
+      .artwork-title {
+        font-size: 0.88rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Header with Blended Logo & Menu -->
+  <header class="top-banner">
+    <div class="header-inner">
+      <div class="logo-wrapper">
+        <img src="Logo.png" alt="My Gallery" class="logo-title">
+      </div>
+
+      <nav class="top-nav" aria-label="Primary Navigation">
+        <a href="https://swrdfgd.github.io" target="_blank" rel="noopener noreferrer" class="nav-btn">swrdfgd Hub</a>
+
+        <a href="https://ko-fi.com/maplesword/commissions" target="_blank" rel="noopener noreferrer" class="nav-btn">Open for Commission</a>
+
+        <div class="donate-dropdown" id="donateDropdown">
+          <button type="button" class="nav-btn" id="donateBtn" aria-expanded="false" aria-haspopup="true">
+            Donate <span class="caret" aria-hidden="true">&#9660;</span>
+          </button>
+          <div class="dropdown-menu" role="menu">
+            <a href="https://paypal.me/wodymaple" target="_blank" rel="noopener noreferrer" class="dropdown-item" role="menuitem">
+              PayPal <span>&nearr;</span>
+            </a>
+            <a href="https://saweria.co/kindknow" target="_blank" rel="noopener noreferrer" class="dropdown-item" role="menuitem">
+              Saweria <span>&nearr;</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contrasting White Gallery Section -->
+  <main class="gallery-section">
+    <div class="gallery-container">
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </main>
+
+  <!-- Lightbox Preview -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-panel">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close">&times;</button>
+      <div class="lightbox-img-wrap">
+        <img id="lightboxImg" src="" alt="">
+      </div>
+      <div class="lightbox-title" id="lightboxTitle"></div>
+      <p class="lightbox-desc" id="lightboxDesc"></p>
+    </div>
+  </div>
+
+  <script>
+    const DISPLAY_LIMIT = 8;
+
+    const artworks = [
+      { link: "Arts/Abstrak.jpg", judul: "Abstrak", deskripsi: "" },
+      { link: "Arts/Aldirasyee.jpg", judul: "Aldirasyee", deskripsi: "" },
+      { link: "Arts/Anak Pramuka (Scout Boy).jpg", judul: "Anak Pramuka (Scout Boy)", deskripsi: "" },
+      { link: "Arts/Angry Bird.jpg", judul: "Angry Bird", deskripsi: "" },
+      { link: "Arts/Bapak Kau Olahraga.jpg", judul: "Bapak Kau Olahraga", deskripsi: "" },
+      { link: "Arts/Boyangko.jpg", judul: "Boyangko", deskripsi: "" },
+      { link: "Arts/Campfire.jpg", judul: "Campfire", deskripsi: "" },
+      { link: "Arts/Chimo si Klepon Putih.jpg", judul: "Chimo si Klepon Putih", deskripsi: "" },
+      { link: "Arts/Crazy.jpg", judul: "Crazy", deskripsi: "" },
+      { link: "Arts/Duaarr Kemew.jpg", judul: "Duaarr Kemew", deskripsi: "" },
+      { link: "Arts/Emma Promised Neverland.jpg", judul: "Emma Promised Neverland", deskripsi: "" },
+      { link: "Arts/Eye.jpg", judul: "Eye", deskripsi: "" },
+      { link: "Arts/Fandazy (Fandi si Panda Halu).jpg", judul: "Fandazy (Fandi si Panda Halu)", deskripsi: "" },
+      { link: "Arts/Gear 5 Luffy.jpg", judul: "Gear 5 Luffy", deskripsi: "" },
+      { link: "Arts/Happy Joker.jpg", judul: "Happy Joker", deskripsi: "" },
+      { link: "Arts/Heart.jpg", judul: "Heart", deskripsi: "" },
+      { link: "Arts/Kilong Oren.jpg", judul: "Kilong Oren", deskripsi: "" },
+      { link: "Arts/Kilong.jpg", judul: "Kilong", deskripsi: "" },
+      { link: "Arts/King.jpg", judul: "King", deskripsi: "" },
+      { link: "Arts/Luffy Headphone.jpg", judul: "Luffy Headphone", deskripsi: "" },
+      { link: "Arts/Miken Berteqel.jpg", judul: "Miken Berteqel", deskripsi: "" },
+      { link: "Arts/Miken White Whistle in Abyss.jpg", judul: "Miken White Whistle in Abyss", deskripsi: "" },
+      { link: "Arts/Peashooter.jpg", judul: "Peashooter", deskripsi: "" },
+      { link: "Arts/Pixel Flower.jpg", judul: "Pixel Flower", deskripsi: "" },
+      { link: "Arts/Prometheus.jpg", judul: "Prometheus", deskripsi: "" },
+      { link: "Arts/Queen.jpg", judul: "Queen", deskripsi: "" },
+      { link: "Arts/Red-Eyes Black-Dotted Green Frog Jump.jpg", judul: "Red-Eyes Black-Dotted Green Frog Jump", deskripsi: "" },
+      { link: "Arts/Red-Eyes Black-Dotted Green Frog.jpg", judul: "Red-Eyes Black-Dotted Green Frog", deskripsi: "" },
+      { link: "Arts/SUGDW Apple.jpg", judul: "SUGDW Apple", deskripsi: "" },
+      { link: "Arts/Sunflower.jpg", judul: "Sunflower", deskripsi: "" },
+      { link: "Arts/Tawheed Caligraphy.jpg", judul: "Tawheed Caligraphy", deskripsi: "" },
+      { link: "Arts/Victini 2.jpg", judul: "Victini 2", deskripsi: "" },
+      { link: "Arts/Victini.jpg", judul: "Victini", deskripsi: "" },
+      { link: "Arts/Wody.jpg", judul: "Wody", deskripsi: "" }
+    ];
+
+    function pickRandomSubset(list, count) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, Math.min(count, copy.length));
+    }
+
+    const galleryGrid = document.getElementById("galleryGrid");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+    const lightboxDesc = document.getElementById("lightboxDesc");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    const donateDropdown = document.getElementById("donateDropdown");
+    const donateBtn = document.getElementById("donateBtn");
+
+    function renderGallery() {
+      const selected = pickRandomSubset(artworks, DISPLAY_LIMIT);
+      galleryGrid.innerHTML = "";
+
+      selected.forEach((item) => {
+        const src = encodeURI(item.link);
+        const card = document.createElement("article");
+        card.className = "artwork-card";
+
+        const descMarkup = item.deskripsi
+          ? `<p class="artwork-desc">${item.deskripsi}</p>`
+          : "";
+
+        card.innerHTML = `
+          <div class="artwork-frame">
+            <img src="${src}" alt="${item.judul}" loading="lazy">
+          </div>
+          <div class="artwork-caption">
+            <h2 class="artwork-title">${item.judul}</h2>
+            ${descMarkup}
+          </div>
+        `;
+
+        card.addEventListener("click", () => {
+          lightboxImg.src = src;
+          lightboxImg.alt = item.judul;
+          lightboxTitle.textContent = item.judul;
+          lightboxDesc.textContent = item.deskripsi || "";
+          lightboxDesc.style.display = item.deskripsi ? "block" : "none";
+          lightbox.classList.add("open");
+        });
+
+        galleryGrid.appendChild(card);
+      });
+    }
+
+    donateBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = donateDropdown.classList.toggle("open");
+      donateBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!donateDropdown.contains(e.target)) {
+        donateDropdown.classList.remove("open");
+        donateBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    lightboxClose.addEventListener("click", () => {
+      lightbox.classList.remove("open");
+    });
+
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) {
+        lightbox.classList.remove("open");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        lightbox.classList.remove("open");
+        donateDropdown.classList.remove("open");
+        donateBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    renderGallery();
+  </script>
+</body>
+</html>
